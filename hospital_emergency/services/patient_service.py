@@ -33,9 +33,15 @@ class PatientService:
         return self._sort_by_severity(self.patients())
 
     def call_most_critical(self) -> Optional[Patient]:
-        """Return the highest-priority patient without changing the queue."""
+        """Call and remove the highest-priority patient from the waiting queue."""
         queue = self.waiting_queue()
-        return queue[0] if queue else None
+        if not queue:
+            return None
+
+        patient = queue[0]
+        self._patients = self._without_patient(patient.patient_id)
+        self._undo_stack = self._stack_without(patient.patient_id)
+        return patient
 
     def search_by_id(self, patient_id: int) -> Optional[Patient]:
         """Find a patient by ID using sorted IDs and binary search."""
@@ -77,3 +83,15 @@ class PatientService:
             if patient.patient_id != patient_id:
                 remaining.append(patient)
         return remaining
+
+    def _stack_without(self, patient_id: int) -> Stack[Patient]:
+        kept: List[Patient] = []
+        while not self._undo_stack.is_empty():
+            patient = self._undo_stack.pop()
+            if patient is not None and patient.patient_id != patient_id:
+                kept.append(patient)
+
+        rebuilt: Stack[Patient] = Stack()
+        for patient in reversed(kept):
+            rebuilt.push(patient)
+        return rebuilt
