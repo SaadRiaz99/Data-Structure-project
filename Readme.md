@@ -103,18 +103,48 @@ The system uses the following severity levels to determine patient priority:
 
 | Item | Details |
 | :--- | :--- |
-| Programming Language | `[Add your language]` |
+| Programming Language | Python |
 | Data Structures | Linked List, Stack |
 | Algorithms | Quick Sort, Binary Search |
-| Development Environment | `[Add your IDE]` |
+| Development Environment | VS Code / Python-compatible IDE |
+
+## 📁 Project Structure
+
+```text
+hospital_emergency/
+├── __init__.py
+├── main.py
+├── models/
+│   ├── __init__.py
+│   └── patient.py
+├── data_structures/
+│   ├── __init__.py
+│   ├── linked_list.py
+│   └── stack.py
+└── algorithms/
+    ├── __init__.py
+    ├── sorting.py
+    └── searching.py
+
+tests/
+└── test_project.py
+```
 
 ## 🚀 How to Run
 
 1. Clone or download this repository.
-2. Open the project in your preferred IDE.
-3. Compile the source code.
-4. Run the main program.
-5. Follow the menu instructions to manage emergency patients.
+2. Open the project in VS Code or your preferred Python IDE.
+3. Run the main program:
+
+   ```powershell
+   python -m hospital_emergency.main
+   ```
+
+4. Run the test suite:
+
+   ```powershell
+   python -m unittest discover -s tests -v
+   ```
 
 ## 📋 Main Menu
 
