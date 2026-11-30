@@ -33,12 +33,22 @@ class PatientServiceTests(unittest.TestCase):
             [self.critical, self.high, self.low],
         )
 
-    def test_call_most_critical_does_not_remove_patient(self) -> None:
+    def test_call_most_critical_removes_patient_from_queue(self) -> None:
         self.service.register(self.low)
         self.service.register(self.critical)
 
         self.assertEqual(self.service.call_most_critical(), self.critical)
-        self.assertEqual(len(self.service.patients()), 2)
+        self.assertEqual(self.service.patients(), [self.low])
+        self.assertIsNone(self.service.search_by_id(2))
+
+    def test_undo_after_call_only_undoes_waiting_registration(self) -> None:
+        self.service.register(self.low)
+        self.service.register(self.critical)
+        self.service.call_most_critical()
+
+        self.assertEqual(self.service.undo_last_registration(), self.low)
+        self.assertEqual(self.service.patients(), [])
+        self.assertIsNone(self.service.undo_last_registration())
 
     def test_search_by_id(self) -> None:
         self.service.register(self.low)
