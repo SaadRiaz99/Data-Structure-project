@@ -121,13 +121,17 @@ hospital_emergency/
 │   ├── __init__.py
 │   ├── linked_list.py
 │   └── stack.py
-└── algorithms/
+├── algorithms/
+│   ├── __init__.py
+│   ├── sorting.py
+│   └── searching.py
+└── services/
     ├── __init__.py
-    ├── sorting.py
-    └── searching.py
+    └── patient_service.py
 
 tests/
-└── test_project.py
+├── test_project.py
+└── test_patient_service.py
 ```
 
 ## 🚀 How to Run
