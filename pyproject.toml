@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hospital-emergency-management"
+version = "1.0.0"
+description = "A DSA project for managing emergency patients"
+readme = "Readme.md"
+requires-python = ">=3.9"
+authors = [{ name = "Saad Bin Riaz" }]
+dependencies = []
+
+[project.scripts]
+hospital-emergency = "hospital_emergency.main:main"
+
+[tool.setuptools.packages.find]
+include = ["hospital_emergency*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
