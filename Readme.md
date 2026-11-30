@@ -12,6 +12,7 @@ This project demonstrates the practical implementation of:
 - **Stacks**
 - **Quick Sort**
 - **Binary Search**
+- **Patient Service layer**
 
 ## 🎯 Objectives
 
@@ -42,7 +43,7 @@ This project demonstrates the practical implementation of:
 
 - Maintain a list of patients waiting for treatment.
 - Manage patients who are waiting to be called.
-- Call the highest-priority patient first.
+- Call the highest-priority patient first and remove them from the queue.
 
 ### 4. Undo Last Registration
 
@@ -55,6 +56,11 @@ This project demonstrates the practical implementation of:
 - Search for a patient using a unique ID.
 - Use **Binary Search** to efficiently locate patients in sorted data.
 
+### 6. Patient Service
+
+- Coordinate registration, calling, search, and undo in one place.
+- Keep the menu layer separate from the data structures and algorithms.
+
 ## 🧠 Data Structures and Algorithms
 
 | Data Structure / Algorithm | Purpose |
@@ -63,6 +69,7 @@ This project demonstrates the practical implementation of:
 | Stack | Undo the last patient registration |
 | Quick Sort | Sort patients according to severity level |
 | Binary Search | Search for patients using their unique ID |
+| Patient Service | Coordinate the workflow between models, data structures, and algorithms |
 
 ## 🔄 System Workflow
 
@@ -70,7 +77,7 @@ This project demonstrates the practical implementation of:
 2. Register a patient with personal information and a severity level.
 3. Add the patient to the waiting queue.
 4. Sort patients by emergency severity using **Quick Sort**.
-5. Call the most critical patient first.
+5. Call the most critical patient first and remove them from the waiting queue.
 6. Search for a patient using **Binary Search**.
 7. Undo the last registration if required.
 8. Continue managing patients until the system is closed.
@@ -111,37 +118,58 @@ The system uses the following severity levels to determine patient priority:
 ## 📁 Project Structure
 
 ```text
-hospital_emergency/
-├── __init__.py
-├── main.py
-├── models/
+.
+├── .gitignore
+├── pyproject.toml
+├── requirements.txt
+├── .github/
+│   └── workflows/
+│       └── tests.yml
+├── hospital_emergency/
 │   ├── __init__.py
-│   └── patient.py
-├── data_structures/
-│   ├── __init__.py
-│   ├── linked_list.py
-│   └── stack.py
-├── algorithms/
-│   ├── __init__.py
-│   ├── sorting.py
-│   └── searching.py
-└── services/
-    ├── __init__.py
-    └── patient_service.py
-
-tests/
-├── test_project.py
-└── test_patient_service.py
+│   ├── main.py
+│   ├── models/
+│   │   ├── __init__.py
+│   │   └── patient.py
+│   ├── data_structures/
+│   │   ├── __init__.py
+│   │   ├── linked_list.py
+│   │   └── stack.py
+│   ├── algorithms/
+│   │   ├── __init__.py
+│   │   ├── sorting.py
+│   │   └── searching.py
+│   └── services/
+│       ├── __init__.py
+│       └── patient_service.py
+└── tests/
+    ├── test_project.py
+    ├── test_patient_service.py
+    └── test_main.py
 ```
 
 ## 🚀 How to Run
 
-1. Clone or download this repository.
-2. Open the project in VS Code or your preferred Python IDE.
-3. Run the main program:
+1. Clone or download the repository and open it in a terminal.
+
+2. Optionally install the project so the `hospital-emergency` command is available:
+
+   ```powershell
+   python -m pip install -e .
+   ```
+
+   There are no third-party runtime dependencies.
+
+3. Start the application:
 
    ```powershell
    python -m hospital_emergency.main
+   ```
+
+   Or, after installing:
+
+   ```powershell
+   hospital-emergency
    ```
 
 4. Run the test suite:
@@ -162,6 +190,25 @@ tests/
 7. Exit
 ```
 
+| Option | Action |
+| :---: | :--- |
+| 1 | Prompts for ID, name, age, and severity, then registers the patient. Duplicate IDs are rejected. |
+| 2 | Shows all registered patients in registration order. |
+| 3 | Calls and removes the most critical patient from the waiting queue. |
+| 4 | Shows the waiting queue in priority order. |
+| 5 | Undoes the most recent registration that is still waiting. |
+| 6 | Finds a patient by ID using binary search. |
+| 7 | Exits the application. |
+
+## 🧰 Project Tooling
+
+| File | Purpose |
+| :--- | :--- |
+| `pyproject.toml` | Package metadata, Python version, console script, and pytest configuration. |
+| `requirements.txt` | Documents that the project needs only the Python standard library. |
+| `.github/workflows/tests.yml` | Runs the unit tests on Python 3.9 through 3.13 for pushes and pull requests. |
+| `.gitignore` | Keeps bytecode caches, build output, and virtual-environment artifacts out of Git. |
+
 ## 🎓 Academic Information
 
 | Field | Details |
@@ -175,7 +222,7 @@ tests/
 
 | Field | Details |
 | :--- | :--- |
-| Student Name | `[Your Name]` |
+| Student Name | Saad Bin Riaz |
 | Student ID | `[Your ID]` |
 | Department | `[Your Department]` |
 | University | `[Your University Name]` |
