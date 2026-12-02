@@ -222,10 +222,10 @@ The system uses the following severity levels to determine patient priority:
 
 | Field | Details |
 | :--- | :--- |
-| Student Name | Saad Bin Riaz |
+| Student Name | Saad Bin Riaz , Umair Hayat|
 | Student ID | `[Your ID]` |
-| Department | `[Your Department]` |
-| University | `[Your University Name]` |
+| Department | Artificial Intelligence and Mathematics |
+| University | `` |
 
 ## 📜 Disclaimer
 
