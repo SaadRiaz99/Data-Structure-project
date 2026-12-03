@@ -178,6 +178,19 @@ The system uses the following severity levels to determine patient priority:
    python -m unittest discover -s tests -v
    ```
 
+## Desktop GUI
+
+The project also includes a desktop interface built with Python's standard-library
+Tkinter module. Launch it from the project directory with:
+
+```powershell
+python -m gui.main
+```
+
+If the project is installed, the `hospital-emergency-gui` command can be used
+instead. The interface supports patient registration, priority sorting, patient
+search, calling the most critical patient, and undoing the latest registration.
+
 ## 📋 Main Menu
 
 ```text
