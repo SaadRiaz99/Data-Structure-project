@@ -40,16 +40,20 @@ def read_int(
         return value
 
 
+def read_non_empty(prompt: str, error_message: str = "Input cannot be empty.") -> str:
+    """Prompt until the user enters a non-empty string."""
+    value = input(prompt).strip()
+    while not value:
+        print(error_message)
+        value = input(prompt).strip()
+    return value
+
+
 def read_patient() -> Patient:
     """Collect details for a new patient from the user."""
     print("\n--- New Patient ---")
     patient_id = read_int("Patient ID: ", minimum=1)
-
-    name = input("Patient name: ").strip()
-    while not name:
-        print("Name cannot be empty.")
-        name = input("Patient name: ").strip()
-
+    name = read_non_empty("Patient name: ", "Name cannot be empty.")
     age = read_int("Age: ", minimum=0, maximum=120)
     severity = read_int(
         "Severity level (1=Critical, 4=Low): ",
@@ -87,7 +91,9 @@ def print_menu() -> None:
     print("4. Display Waiting Queue")
     print("5. Undo Last Registration")
     print("6. Search Patient by ID")
-    print("7. Exit")
+    print("7. Save Patients to File (JSON / CSV)")
+    print("8. Load Patients from File (JSON / CSV)")
+    print("9. Exit")
 
 
 def handle_choice(service: PatientService, choice: int) -> bool:
@@ -133,11 +139,29 @@ def handle_choice(service: PatientService, choice: int) -> bool:
             print_patient_table([patient], "Search Result")
 
     elif choice == 7:
+        file_path = read_non_empty("Enter file path (.json or .csv): ")
+        try:
+            saved_path = service.save_to_file(file_path)
+        except (OSError, ValueError) as error:
+            print(f"Save failed: {error}")
+        else:
+            print(f"Saved {len(service.patients())} patient(s) to {saved_path}.")
+
+    elif choice == 8:
+        file_path = read_non_empty("Enter file path (.json or .csv): ")
+        try:
+            loaded = service.load_from_file(file_path)
+        except (OSError, ValueError) as error:
+            print(f"Load failed: {error}")
+        else:
+            print(f"Loaded {len(loaded)} patient(s) from {file_path}.")
+
+    elif choice == 9:
         print("Goodbye!")
         return False
 
     else:
-        print("Invalid choice. Please select 1-7.")
+        print("Invalid choice. Please select 1-9.")
 
     return True
 
@@ -147,7 +171,7 @@ def main() -> None:
     service = PatientService()
     while True:
         print_menu()
-        choice = read_int("Select an option: ", minimum=1, maximum=7)
+        choice = read_int("Select an option: ", minimum=1, maximum=9)
         if not handle_choice(service, choice):
             break
 
