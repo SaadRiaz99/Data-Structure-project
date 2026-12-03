@@ -1,12 +1,14 @@
 """Application service coordinating the patient emergency workflow."""
 
-from typing import Dict, List, Optional
+from pathlib import Path
+from typing import Dict, List, Optional, Union
 
 from hospital_emergency.algorithms.searching import binary_search
 from hospital_emergency.algorithms.sorting import quick_sort
 from hospital_emergency.data_structures.linked_list import LinkedList
 from hospital_emergency.data_structures.stack import Stack
 from hospital_emergency.models.patient import Patient
+from hospital_emergency.storage.file_handler import load_patients, save_patients
 
 
 class PatientService:
@@ -65,6 +67,41 @@ class PatientService:
 
         self._patients = self._without_patient(patient.patient_id)
         return patient
+
+    def save_to_file(
+        self,
+        file_path: Union[str, Path],
+        file_format: Optional[str] = None,
+    ) -> Path:
+        """Persist all current patients to a JSON or CSV file."""
+        return save_patients(self.patients(), file_path, file_format=file_format)
+
+    def load_from_file(
+        self,
+        file_path: Union[str, Path],
+        file_format: Optional[str] = None,
+        replace: bool = True,
+    ) -> List[Patient]:
+        """Load patients from a JSON or CSV file into the service."""
+        loaded = load_patients(file_path, file_format=file_format)
+
+        if replace:
+            rebuilt: LinkedList[Patient] = LinkedList()
+            for patient in loaded:
+                rebuilt.append(patient)
+            self._patients = rebuilt
+            self._undo_stack = Stack()
+            return loaded
+
+        for patient in loaded:
+            if self.search_by_id(patient.patient_id) is not None:
+                raise ValueError(
+                    f"Patient ID {patient.patient_id} is already registered"
+                )
+
+        for patient in loaded:
+            self.register(patient)
+        return loaded
 
     def _sort_by_severity(self, patients: List[Patient]) -> List[Patient]:
         severities = quick_sort([patient.severity_level for patient in patients])

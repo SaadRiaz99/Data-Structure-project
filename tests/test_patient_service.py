@@ -1,4 +1,6 @@
+import tempfile
 import unittest
+from pathlib import Path
 
 from hospital_emergency.models.patient import Patient
 from hospital_emergency.services.patient_service import PatientService
@@ -66,6 +68,46 @@ class PatientServiceTests(unittest.TestCase):
         self.assertEqual(self.service.undo_last_registration(), self.low)
         self.assertEqual(self.service.patients(), [])
         self.assertIsNone(self.service.undo_last_registration())
+
+    def test_save_and_load_json_and_csv(self) -> None:
+        self.service.register(self.low)
+        self.service.register(self.critical)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            json_path = Path(tmp) / "patients.json"
+            csv_path = Path(tmp) / "patients.csv"
+
+            self.service.save_to_file(json_path)
+            self.service.save_to_file(csv_path)
+
+            restored_from_json = PatientService()
+            restored_from_json.load_from_file(json_path)
+            self.assertEqual(restored_from_json.patients(), [self.low, self.critical])
+            self.assertEqual(
+                restored_from_json.waiting_queue(),
+                [self.critical, self.low],
+            )
+            self.assertIsNone(restored_from_json.undo_last_registration())
+
+            restored_from_csv = PatientService()
+            restored_from_csv.load_from_file(csv_path)
+            self.assertEqual(restored_from_csv.patients(), [self.low, self.critical])
+            self.assertEqual(restored_from_csv.search_by_id(2), self.critical)
+
+    def test_load_merge_mode_is_atomic_on_duplicate_id(self) -> None:
+        self.service.register(self.low)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            csv_path = Path(tmp) / "incoming.csv"
+            other = PatientService()
+            other.register(self.high)
+            other.register(Patient(1, "Conflict", 22, 2))
+            other.save_to_file(csv_path)
+
+            with self.assertRaises(ValueError):
+                self.service.load_from_file(csv_path, replace=False)
+
+            self.assertEqual(self.service.patients(), [self.low])
 
 
 if __name__ == "__main__":
