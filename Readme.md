@@ -13,6 +13,7 @@ This project demonstrates the practical implementation of:
 - **Quick Sort**
 - **Binary Search**
 - **Patient Service layer**
+- **File Handling (JSON & CSV)**
 
 ## 🎯 Objectives
 
@@ -23,6 +24,7 @@ This project demonstrates the practical implementation of:
 - Maintain a waiting queue for patients.
 - Undo the last patient registration.
 - Search for patients using their unique ID.
+- Save and load patient records in **JSON** and **CSV** formats.
 - Demonstrate the practical use of data structures and algorithms.
 
 ## ⚙️ Main Features
@@ -58,8 +60,14 @@ This project demonstrates the practical implementation of:
 
 ### 6. Patient Service
 
-- Coordinate registration, calling, search, and undo in one place.
+- Coordinate registration, calling, search, undo, and file persistence in one place.
 - Keep the menu layer separate from the data structures and algorithms.
+
+### 7. File Handling (JSON & CSV)
+
+- Export registered patients to `.json` or `.csv` files.
+- Import and validate patient records from `.json` or `.csv` files back into the `LinkedList`.
+- Reject malformed records, missing headers, out-of-range fields, and duplicate patient IDs.
 
 ## 🧠 Data Structures and Algorithms
 
@@ -69,18 +77,20 @@ This project demonstrates the practical implementation of:
 | Stack | Undo the last patient registration |
 | Quick Sort | Sort patients according to severity level |
 | Binary Search | Search for patients using their unique ID |
-| Patient Service | Coordinate the workflow between models, data structures, and algorithms |
+| Patient Service | Coordinate the workflow between models, data structures, algorithms, and storage |
+| File Handler (JSON / CSV) | Persist and restore patient records using JSON and CSV files |
 
 ## 🔄 System Workflow
 
 1. Start the Hospital Emergency Management System.
-2. Register a patient with personal information and a severity level.
+2. Register a patient with personal information and a severity level (or load existing records from a JSON/CSV file).
 3. Add the patient to the waiting queue.
 4. Sort patients by emergency severity using **Quick Sort**.
 5. Call the most critical patient first and remove them from the waiting queue.
 6. Search for a patient using **Binary Search**.
 7. Undo the last registration if required.
-8. Continue managing patients until the system is closed.
+8. Save patient records to a JSON or CSV file.
+9. Continue managing patients until the system is closed.
 
 ## 📊 Severity Levels
 
@@ -113,6 +123,7 @@ The system uses the following severity levels to determine patient priority:
 | Programming Language | Python |
 | Data Structures | Linked List, Stack |
 | Algorithms | Quick Sort, Binary Search |
+| File Formats | JSON (`json`), CSV (`csv`) |
 | Development Environment | VS Code / Python-compatible IDE |
 
 ## 📁 Project Structure
@@ -139,12 +150,16 @@ The system uses the following severity levels to determine patient priority:
 │   │   ├── __init__.py
 │   │   ├── sorting.py
 │   │   └── searching.py
-│   └── services/
+│   ├── services/
+│   │   ├── __init__.py
+│   │   └── patient_service.py
+│   └── storage/
 │       ├── __init__.py
-│       └── patient_service.py
+│       └── file_handler.py
 └── tests/
     ├── test_project.py
     ├── test_patient_service.py
+    ├── test_file_handler.py
     └── test_main.py
 ```
 
@@ -187,7 +202,9 @@ The system uses the following severity levels to determine patient priority:
 4. Display Waiting Queue
 5. Undo Last Registration
 6. Search Patient by ID
-7. Exit
+7. Save Patients to File (JSON / CSV)
+8. Load Patients from File (JSON / CSV)
+9. Exit
 ```
 
 | Option | Action |
@@ -198,7 +215,9 @@ The system uses the following severity levels to determine patient priority:
 | 4 | Shows the waiting queue in priority order. |
 | 5 | Undoes the most recent registration that is still waiting. |
 | 6 | Finds a patient by ID using binary search. |
-| 7 | Exits the application. |
+| 7 | Saves all current patients to a `.json` or `.csv` file. |
+| 8 | Loads patients from a `.json` or `.csv` file into the waiting list. |
+| 9 | Exits the application. |
 
 ## 🧰 Project Tooling
 
