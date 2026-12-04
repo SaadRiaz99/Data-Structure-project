@@ -187,6 +187,7 @@ def build_parser() -> argparse.ArgumentParser:
     subparsers = parser.add_subparsers(dest="command")
 
     subparsers.add_parser("interactive", help="Start the interactive menu (default).")
+    subparsers.add_parser("gui", help="Start the graphical user interface.")
 
     add_parser = subparsers.add_parser("add", help="Add a patient to a data file.")
     add_parser.add_argument("--file", required=True, help="Path to .json or .csv file.")
@@ -306,11 +307,25 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     if argv is None:
         # Use real CLI args only when they look like our commands.
         # This keeps direct calls like main() working in tests.
-        known_commands = {"interactive", "add", "list", "search", "call", "-h", "--help"}
+        known_commands = {
+            "interactive",
+            "gui",
+            "add",
+            "list",
+            "search",
+            "call",
+            "-h",
+            "--help",
+        }
         cli_args = sys.argv[1:]
         argv = cli_args if (cli_args and cli_args[0] in known_commands) else []
 
     args = parser.parse_args(argv)
+
+    if args.command == "gui":
+        from hospital_emergency.gui import main as gui_main
+
+        return gui_main()
 
     if args.command in (None, "interactive"):
         run_interactive_menu()
