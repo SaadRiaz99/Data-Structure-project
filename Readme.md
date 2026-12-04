@@ -133,11 +133,14 @@ The system uses the following severity levels to determine patient priority:
 ├── .gitignore
 ├── pyproject.toml
 ├── requirements.txt
+├── Readme.md
+├── DOCUMENTATION.md
 ├── .github/
 │   └── workflows/
 │       └── tests.yml
 ├── hospital_emergency/
 │   ├── __init__.py
+│   ├── __main__.py
 │   ├── main.py
 │   ├── models/
 │   │   ├── __init__.py
@@ -175,10 +178,16 @@ The system uses the following severity levels to determine patient priority:
 
    There are no third-party runtime dependencies.
 
-3. Start the application:
+3. Start the interactive application:
 
    ```powershell
    python -m hospital_emergency.main
+   ```
+
+   Or:
+
+   ```powershell
+   python -m hospital_emergency
    ```
 
    Or, after installing:
@@ -218,6 +227,30 @@ The system uses the following severity levels to determine patient priority:
 | 7 | Saves all current patients to a `.json` or `.csv` file. |
 | 8 | Loads patients from a `.json` or `.csv` file into the waiting list. |
 | 9 | Exits the application. |
+
+## 💻 Basic CLI Commands
+
+The project also includes a simple command-line mode for quick file-based actions:
+
+```powershell
+# Show help
+python -m hospital_emergency.main --help
+
+# Add a patient (creates file if it does not exist)
+python -m hospital_emergency.main add --file patients.json --id 1 --name "Ali" --age 30 --severity 2
+
+# List patients
+python -m hospital_emergency.main list --file patients.json
+
+# List by priority
+python -m hospital_emergency.main list --file patients.json --sort priority
+
+# Search by ID
+python -m hospital_emergency.main search --file patients.json --id 1
+
+# Call most critical patient (updates file)
+python -m hospital_emergency.main call --file patients.json
+```
 
 ## 🧰 Project Tooling
 

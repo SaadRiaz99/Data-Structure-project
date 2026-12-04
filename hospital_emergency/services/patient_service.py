@@ -104,14 +104,20 @@ class PatientService:
         return loaded
 
     def _sort_by_severity(self, patients: List[Patient]) -> List[Patient]:
-        severities = quick_sort([patient.severity_level for patient in patients])
-        buckets: Dict[int, List[Patient]] = {}
-        for patient in patients:
-            buckets.setdefault(patient.severity_level, []).append(patient)
+        """Sort patients by severity (1 = most critical first)."""
+        if not patients:
+            return []
 
+        sorted_levels = quick_sort([patient.severity_level for patient in patients])
+        remaining = patients.copy()
         ordered: List[Patient] = []
-        for severity in severities:
-            ordered.append(buckets[severity].pop(0))
+
+        for level in sorted_levels:
+            for index, patient in enumerate(remaining):
+                if patient.severity_level == level:
+                    ordered.append(remaining.pop(index))
+                    break
+
         return ordered
 
     def _without_patient(self, patient_id: int) -> LinkedList[Patient]:
