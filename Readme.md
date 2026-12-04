@@ -69,6 +69,13 @@ This project demonstrates the practical implementation of:
 - Import and validate patient records from `.json` or `.csv` files back into the `LinkedList`.
 - Reject malformed records, missing headers, out-of-range fields, and duplicate patient IDs.
 
+### 8. Graphical Interface (GUI)
+
+- Use a Tkinter desktop window instead of the console menu.
+- Register patients with an inline-validated form.
+- View the waiting queue with colour-coded severity levels.
+- Call, undo, search, save, and load without typing menu numbers.
+
 ## 🧠 Data Structures and Algorithms
 
 | Data Structure / Algorithm | Purpose |
@@ -124,6 +131,7 @@ The system uses the following severity levels to determine patient priority:
 | Data Structures | Linked List, Stack |
 | Algorithms | Quick Sort, Binary Search |
 | File Formats | JSON (`json`), CSV (`csv`) |
+| GUI Toolkit | Tkinter (`tkinter`, standard library) |
 | Development Environment | VS Code / Python-compatible IDE |
 
 ## 📁 Project Structure
@@ -142,6 +150,8 @@ The system uses the following severity levels to determine patient priority:
 │   ├── __init__.py
 │   ├── __main__.py
 │   ├── main.py
+│   ├── gui.py
+│   ├── gui_validation.py
 │   ├── models/
 │   │   ├── __init__.py
 │   │   └── patient.py
@@ -163,6 +173,7 @@ The system uses the following severity levels to determine patient priority:
     ├── test_project.py
     ├── test_patient_service.py
     ├── test_file_handler.py
+    ├── test_gui_validation.py
     └── test_main.py
 ```
 
@@ -196,7 +207,19 @@ The system uses the following severity levels to determine patient priority:
    hospital-emergency
    ```
 
-4. Run the test suite:
+4. Start the graphical interface:
+
+   ```powershell
+   python -m hospital_emergency.gui
+   ```
+
+   Or, after installing:
+
+   ```powershell
+   hospital-emergency gui
+   ```
+
+5. Run the test suite:
 
    ```powershell
    python -m unittest discover -s tests -v
@@ -227,6 +250,34 @@ The system uses the following severity levels to determine patient priority:
 | 7 | Saves all current patients to a `.json` or `.csv` file. |
 | 8 | Loads patients from a `.json` or `.csv` file into the waiting list. |
 | 9 | Exits the application. |
+
+## 🖥️ Graphical Interface (GUI)
+
+A Tkinter desktop interface is included for users who prefer working with forms,
+tables, and buttons. It uses the same `PatientService` backend as the console menu.
+
+```powershell
+python -m hospital_emergency.gui
+```
+
+Or, after installing:
+
+```powershell
+hospital-emergency gui
+```
+
+| GUI Feature | Description |
+| :--- | :--- |
+| Registration form | Enter ID, name, age, and severity with inline validation. |
+| Priority table | Colour-coded rows ordered by severity (1 = critical first). |
+| Call / Undo | Call the most critical patient or undo the last registration. |
+| Search | Find a patient by ID and highlight the matching row. |
+| Save / Load | Choose JSON or CSV files through standard file dialogs. |
+| Registration order | Toggle between priority order and registration order. |
+
+**Keyboard shortcuts:** `Ctrl+S` save · `Ctrl+O` load · `F5` refresh · `Ctrl+F` search · `Esc` clear search.
+
+> Tkinter is part of the Python standard library, so no extra dependency is required.
 
 ## 💻 Basic CLI Commands
 
