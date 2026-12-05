@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Binary Search Gradient Visualizer</title>
+  <style>
+    :root {
+      --bg-grad: linear-gradient(135deg, #0f172a 0%, #1e1b4b 48%, #311042 100%);
+      --card-bg: rgba(15, 23, 42, 0.72);
+      --panel-bg: rgba(30, 41, 59, 0.65);
+      --deep-bg: rgba(9, 13, 26, 0.78);
+      --border: rgba(255, 255, 255, 0.14);
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+      --grad-cyan-indigo: linear-gradient(135deg, #38bdf8 0%, #818cf8 100%);
+      --grad-amber-pink: linear-gradient(135deg, #fbbf24 0%, #f472b6 100%);
+      --grad-emerald-cyan: linear-gradient(135deg, #10b981 0%, #2dd4bf 100%);
+      --grad-violet-fuchsia: linear-gradient(135deg, #a78bfa 0%, #e879f9 100%);
+      --grad-rose-orange: linear-gradient(135deg, #fb7185 0%, #fb923c 100%);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg-grad);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 1180px;
+      background: var(--card-bg);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 26px;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.55);
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header h1 {
+      font-size: 1.6rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, #38bdf8 0%, #c084fc 50%, #f472b6 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .header p {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .badges {
+      display: flex;
+      gap: 8px;
+    }
+
+    .badge {
+      background: var(--grad-cyan-indigo);
+      color: #090d1a;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    /* Controls */
+    .controls {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.08), rgba(168, 85, 247, 0.08));
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 18px;
+      margin-bottom: 18px;
+    }
+
+    .input-row {
+      display: grid;
+      grid-template-columns: 2.3fr 0.9fr 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 820px) {
+      .input-row { grid-template-columns: 1fr; }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 0.73rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .field input[type="text"],
+    .field input[type="number"] {
+      background: var(--deep-bg);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 10px 13px;
+      border-radius: 10px;
+      font-size: 0.94rem;
+      outline: none;
+    }
+
+    .field input:focus {
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
+    }
+
+    .field input[type="range"] {
+      accent-color: #c084fc;
+      margin-top: 8px;
+      cursor: pointer;
+    }
+
+    .btn-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    button {
+      padding: 9px 16px;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, filter 0.18s ease;
+    }
+
+    button:hover:not(:disabled) {
+      transform: translateY(-1px);
+      filter: brightness(1.08);
+    }
+
+    button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--grad-cyan-indigo);
+      color: #090d1a;
+    }
+
+    .btn-step {
+      background: var(--grad-amber-pink);
+      color: #090d1a;
+    }
+
+    .btn-play {
+      background: var(--grad-emerald-cyan);
+      color: #090d1a;
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+    }
+
+    .btn-rand { margin-left: auto; }
+
+    .alert-msg {
+      margin-top: 8px;
+      font-size: 0.82rem;
+      color: #fbbf24;
+      min-height: 16px;
+    }
+
+    /* Metrics */
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 900px) {
+      .metrics { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .m-card {
+      background: linear-gradient(145deg, rgba(30, 41, 59, 0.72), rgba(15, 23, 42, 0.82));
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 14px;
+    }
+
+    .m-card span {
+      display: block;
+      font-size: 0.71rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .m-card strong {
+      display: block;
+      font-size: 1.15rem;
+      margin-top: 4px;
+      color: var(--text-main);
+    }
+
+    /* Main Workspace */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.65fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 960px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--panel-bg);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .legend {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 0.74rem;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+
+    .legend span {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+    }
+
+    /* Traversal Stage */
+    .stage-wrapper {
+      position: relative;
+      background: radial-gradient(circle at center, rgba(99, 102, 241, 0.12), var(--deep-bg) 75%);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 48px 18px 28px;
+      min-height: 230px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      overflow-x: auto;
+    }
+
+    #traversalSvg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .array-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      position: relative;
+      z-index: 3;
+    }
+
+    .cell-unit {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      min-width: 54px;
+    }
+
+    .ptr-stack {
+      position: absolute;
+      top: -32px;
+      display: flex;
+      gap: 3px;
+    }
+
+    .ptr-pill {
+      font-size: 0.62rem;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 5px;
+      color: #090d1a;
+    }
+
+    .p-low { background: var(--grad-cyan-indigo); }
+    .p-mid { background: var(--grad-amber-pink); }
+    .p-high { background: var(--grad-violet-fuchsia); }
+
+    .block {
+      width: 54px;
+      height: 54px;
+      border-radius: 13px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 2px solid rgba(148, 163, 184, 0.35);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 1.08rem;
+      font-weight: 700;
+      position: relative;
+      transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .block.in-window {
+      background: linear-gradient(145deg, rgba(56, 189, 248, 0.16), rgba(99, 102, 241, 0.18));
+      border-color: #38bdf8;
+    }
+
+    .block.visited {
+      background: linear-gradient(145deg, rgba(167, 139, 250, 0.2), rgba(232, 121, 249, 0.16));
+      border-color: #c084fc;
+    }
+
+    .block.is-mid {
+      background: var(--grad-amber-pink);
+      color: #090d1a;
+      border-color: #fde047;
+      box-shadow: 0 0 24px rgba(251, 191, 36, 0.45);
+      transform: translateY(-6px) scale(1.08);
+    }
+
+    .block.is-found {
+      background: var(--grad-emerald-cyan);
+      color: #090d1a;
+      border-color: #6ee7b7;
+      box-shadow: 0 0 28px rgba(16, 185, 129, 0.55);
+      transform: translateY(-6px) scale(1.12);
+    }
+
+    .block.discarded {
+      opacity: 0.22;
+      border-color: rgba(148, 163, 184, 0.15);
+      transform: scale(0.94);
+    }
+
+    .visit-order {
+      position: absolute;
+      bottom: -8px;
+      right: -6px;
+      background: var(--grad-violet-fuchsia);
+      color: #090d1a;
+      font-size: 0.62rem;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 999px;
+    }
+
+    .idx-label {
+      margin-top: 7px;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-family: monospace;
+    }
+
+    /* Traversal Path Strip */
+    .path-strip {
+      background: var(--deep-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 0.83rem;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .path-label {
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .hop-chip {
+      background: rgba(192, 132, 252, 0.16);
+      border: 1px solid rgba(192, 132, 252, 0.45);
+      color: #e9d5ff;
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-family: monospace;
+      font-weight: 700;
+    }
+
+    .hop-chip.current {
+      background: var(--grad-amber-pink);
+      color: #090d1a;
+      border-color: transparent;
+    }
+
+    .hop-chip.matched {
+      background: var(--grad-emerald-cyan);
+      color: #090d1a;
+      border-color: transparent;
+    }
+
+    /* Pseudocode Panel */
+    .code-box {
+      background: var(--deep-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      font-family: 'Fira Code', 'Consolas', monospace;
+      font-size: 0.8rem;
+      line-height: 1.65;
+    }
+
+    .code-line {
+      padding: 2px 8px;
+      border-radius: 6px;
+      color: var(--text-muted);
+      transition: all 0.2s;
+    }
+
+    .code-line.active-code {
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0.22), rgba(192, 132, 252, 0.18));
+      color: #ffffff;
+      border-left: 3px solid #38bdf8;
+      font-weight: 600;
+    }
+
+    /* Trace Log */
+    .log-feed {
+      background: var(--deep-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      height: 155px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .log-row {
+      background: rgba(30, 41, 59, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-left: 3px solid #38bdf8;
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      line-height: 1.4;
+    }
+
+    .log-row.success { border-left-color: #10b981; }
+    .log-row.fail { border-left-color: #fb7185; }
+  </style>
+</head>
+<body>
+
+  <div class="app">
+    <!-- Header -->
+    <div class="header">
+      <div>
+        <h1>Binary Search Traversal Visualizer</h1>
+        <p>Gradient Interactive Interface • Pointer Hopping, Active Range & Execution Trace</p>
+      </div>
+      <div class="badges">
+        <span class="badge">Time: O(log n)</span>
+        <span class="badge">Space: O(1)</span>
+      </div>
+    </div>
+
+    <!-- Controls -->
+    <div class="controls">
+      <div class="input-row">
+        <div class="field">
+          <label for="arrayInput">Sorted Array Elements (Comma-Separated)</label>
+          <input type="text" id="arrayInput" value="5, 12, 19, 24, 33, 41, 56, 68, 79, 90" />
+        </div>
+        <div class="field">
+          <label for="targetInput">Target Key</label>
+          <input type="number" id="targetInput" value="68" />
+        </div>
+        <div class="field">
+          <label for="speedRange">Traversal Speed: <span id="speedText">900ms</span></label>
+          <input type="range" id="speedRange" min="300" max="1800" step="100" value="900" oninput="updateSpeed()" />
+        </div>
+      </div>
+
+      <div class="btn-bar">
+        <button class="btn-primary" onclick="initSearch()">Load & Reset</button>
+        <button class="btn-ghost" id="prevBtn" onclick="prevStep()" disabled>Previous</button>
+        <button class="btn-step" id="nextBtn" onclick="nextStep()">Next Step</button>
+        <button class="btn-play" id="playBtn" onclick="togglePlay()">Auto Traverse</button>
+        <button class="btn-ghost btn-rand" onclick="generateRandom()">Random Sorted Array</button>
+      </div>
+      <div class="alert-msg" id="alertMsg"></div>
+    </div>
+
+    <!-- Metrics -->
+    <div class="metrics">
+      <div class="m-card">
+        <span>Comparisons</span>
+        <strong id="mSteps">0</strong>
+      </div>
+      <div class="m-card">
+        <span>Linear Search Cost</span>
+        <strong id="mLinear">-</strong>
+      </div>
+      <div class="m-card">
+        <span>Active Window</span>
+        <strong id="mWindow">0 – 9</strong>
+      </div>
+      <div class="m-card">
+        <span>Direction</span>
+        <strong id="mDirection" style="color: #c084fc;">Start</strong>
+      </div>
+      <div class="m-card">
+        <span>Status</span>
+        <strong id="mStatus" style="color: #38bdf8;">Ready</strong>
+      </div>
+    </div>
+
+    <!-- Main Workspace -->
+    <div class="main-grid">
+      <!-- Left: Visual Traversing Stage -->
+      <div class="panel">
+        <div class="panel-head">
+          <span>Array Traversal Canvas</span>
+          <div class="legend">
+            <span><i class="dot" style="background:linear-gradient(135deg,#fbbf24,#f472b6);"></i> Current Mid</span>
+            <span><i class="dot" style="background:linear-gradient(135deg,#a78bfa,#e879f9);"></i> Visited Node</span>
+            <span><i class="dot" style="background:linear-gradient(135deg,#10b981,#2dd4bf);"></i> Target Found</span>
+            <span><i class="dot" style="background:rgba(148,163,184,0.35);"></i> Eliminated</span>
+          </div>
+        </div>
+
+        <div class="stage-wrapper" id="stageWrapper">
+          <svg id="traversalSvg"></svg>
+          <div class="array-row" id="arrayRow"></div>
+        </div>
+
+        <div class="path-strip" id="pathStrip">
+          <span class="path-label">Traversal Path:</span>
+          <span style="color: var(--text-muted);">Waiting to start...</span>
+        </div>
+      </div>
+
+      <!-- Right: Live Pseudocode & Trace Log -->
+      <div class="panel">
+        <div class="panel-head">
+          <span>Live Algorithm Trace</span>
+        </div>
+
+        <div class="code-box">
+          <div class="code-line" id="code-1">1. while (low &lt;= high):</div>
+          <div class="code-line" id="code-2">2. &nbsp;&nbsp;mid = floor((low + high) / 2)</div>
+          <div class="code-line" id="code-3">3. &nbsp;&nbsp;if (arr[mid] == target) return mid</div>
+          <div class="code-line" id="code-4">4. &nbsp;&nbsp;else if (arr[mid] &lt; target) low = mid + 1</div>
+          <div class="code-line" id="code-5">5. &nbsp;&nbsp;else high = mid - 1</div>
+          <div class="code-line" id="code-6">6. return -1 // Target not found</div>
+        </div>
+
+        <div class="panel-head" style="margin-top: 2px;">
+          <span>Execution Log</span>
+        </div>
+        <div class="log-feed" id="logFeed"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let arr = [];
+    let target = null;
+    let states = [];
+    let currentIdx = 0;
+    let timer = null;
+
+    function updateSpeed() {
+      document.getElementById("speedText").textContent =
+        document.getElementById("speedRange").value + "ms";
+    }
+
+    function computeStates(data, key) {
+      const timeline = [];
+      let low = 0;
+      let high = data.length - 1;
+      let step = 0;
+      const visitedMids = [];
+
+      timeline.push({
+        low,
+        high,
+        mid: null,
+        visited: [],
+        steps: 0,
+        foundIdx: -1,
+        done: false,
+        direction: "Initialized",
+        status: "Ready",
+        statusColor: "#38bdf8",
+        codeLine: "code-1",
+        logType: "info",
+        msg: `Initialized Binary Search for target ${key} in ${data.length} elements.`
+      });
+
+      while (low <= high) {
+        step++;
+        const mid = Math.floor(low + (high - low) / 2);
+        visitedMids.push(mid);
+
+        if (data[mid] === key) {
+          timeline.push({
+            low,
+            high,
+            mid,
+            visited: [...visitedMids],
+            steps: step,
+            foundIdx: mid,
+            done: true,
+            direction: "Target Hit",
+            status: `Found [${mid}]`,
+            statusColor: "#10b981",
+            codeLine: "code-3",
+            logType: "success",
+            msg: `Step ${step}: Probed Mid [${mid}] = ${data[mid]}. Match found!`
+          });
+          return timeline;
+        } else if (data[mid] < key) {
+          const nextLow = mid + 1;
+          timeline.push({
+            low,
+            high,
+            mid,
+            visited: [...visitedMids],
+            steps: step,
+            foundIdx: -1,
+            done: false,
+            direction: "Jump Right →",
+            status: "Traversing...",
+            statusColor: "#fbbf24",
+            codeLine: "code-4",
+            logType: "info",
+            msg: `Step ${step}: Probed Mid [${mid}] = ${data[mid]} < ${key}. Eliminating left half; moving Low to [${nextLow}].`
+          });
+          low = nextLow;
+        } else {
+          const nextHigh = mid - 1;
+          timeline.push({
+            low,
+            high,
+            mid,
+            visited: [...visitedMids],
+            steps: step,
+            foundIdx: -1,
+            done: false,
+            direction: "← Jump Left",
+            status: "Traversing...",
+            statusColor: "#fbbf24",
+            codeLine: "code-5",
+            logType: "info",
+            msg: `Step ${step}: Probed Mid [${mid}] = ${data[mid]} > ${key}. Eliminating right half; moving High to [${nextHigh}].`
+          });
+          high = nextHigh;
+        }
+      }
+
+      timeline.push({
+        low,
+        high,
+        mid: null,
+        visited: [...visitedMids],
+        steps: step,
+        foundIdx: -1,
+        done: true,
+        direction: "Exhausted",
+        status: "Not Found",
+        statusColor: "#fb7185",
+        codeLine: "code-6",
+        logType: "fail",
+        msg: `Search ended after ${step} steps: Target ${key} is not present in the array.`
+      });
+
+      return timeline;
+    }
+
+    function initSearch() {
+      stopPlay();
+      const raw = document.getElementById("arrayInput").value;
+      const alertBox = document.getElementById("alertMsg");
+      const parsed = raw
+        .split(",")
+        .map(s => Number(s.trim()))
+        .filter((n, idx) => !isNaN(n) && raw.split(",")[idx].trim() !== "");
+
+      if (parsed.length === 0) {
+        alertBox.textContent = "Please enter valid comma-separated numbers.";
+        return;
+      }
+
+      const isSorted = parsed.every((v, i, a) => i === 0 || a[i - 1] <= v);
+      if (!isSorted) {
+        parsed.sort((a, b) => a - b);
+        document.getElementById("arrayInput").value = parsed.join(", ");
+        alertBox.textContent = "Input array was unsorted — automatically sorted in ascending order.";
+      } else {
+        alertBox.textContent = "";
+      }
+
+      arr = parsed;
+      target = Number(document.getElementById("targetInput").value);
+      states = computeStates(arr, target);
+      currentIdx = 0;
+
+      const linIdx = arr.indexOf(target);
+      const linCost = linIdx !== -1 ? linIdx + 1 : arr.length;
+      document.getElementById("mLinear").textContent = `${linCost} steps`;
+
+      render();
+    }
+
+    function render() {
+      const st = states[currentIdx];
+      const row = document.getElementById("arrayRow");
+      row.innerHTML = "";
+
+      arr.forEach((val, idx) => {
+        const unit = document.createElement("div");
+        unit.className = "cell-unit";
+        unit.id = `cell-unit-${idx}`;
+
+        const ptrStack = document.createElement("div");
+        ptrStack.className = "ptr-stack";
+
+        if (!st.done || st.foundIdx !== -1) {
+          if (idx === st.low && !st.done) ptrStack.innerHTML += `<span class="ptr-pill p-low">LOW</span>`;
+          if (idx === st.mid) ptrStack.innerHTML += `<span class="ptr-pill p-mid">MID</span>`;
+          if (idx === st.high && !st.done) ptrStack.innerHTML += `<span class="ptr-pill p-high">HIGH</span>`;
+        }
+
+        const block = document.createElement("div");
+        block.className = "block";
+        block.textContent = val;
+
+        const visitRank = st.visited.indexOf(idx);
+
+        if (idx === st.foundIdx) {
+          block.classList.add("is-found");
+        } else if (idx === st.mid && !st.done) {
+          block.classList.add("is-mid");
+        } else if (idx < st.low || idx > st.high || (st.done && st.foundIdx === -1)) {
+          block.classList.add("discarded");
+        } else {
+          block.classList.add("in-window");
+        }
+
+        if (visitRank !== -1 && idx !== st.mid && idx !== st.foundIdx) {
+          block.classList.add("visited");
+        }
+
+        if (visitRank !== -1) {
+          const badge = document.createElement("span");
+          badge.className = "visit-order";
+          badge.textContent = `#${visitRank + 1}`;
+          block.appendChild(badge);
+        }
+
+        const idxLbl = document.createElement("div");
+        idxLbl.className = "idx-label";
+        idxLbl.textContent = `[${idx}]`;
+
+        unit.appendChild(ptrStack);
+        unit.appendChild(block);
+        unit.appendChild(idxLbl);
+        row.appendChild(unit);
+      });
+
+      document.getElementById("mSteps").textContent = st.steps;
+      document.getElementById("mWindow").textContent =
+        st.low <= st.high ? `[${st.low} .. ${st.high}]` : "Empty";
+      document.getElementById("mDirection").textContent = st.direction;
+      const statusEl = document.getElementById("mStatus");
+      statusEl.textContent = st.status;
+      statusEl.style.color = st.statusColor;
+
+      const pathStrip = document.getElementById("pathStrip");
+      if (st.visited.length === 0) {
+        pathStrip.innerHTML = `<span class="path-label">Traversal Path:</span><span style="color: var(--text-muted);">Ready to probe middle element...</span>`;
+      } else {
+        const hopsHtml = st.visited
+          .map((mIdx, i) => {
+            const isLast = i === st.visited.length - 1;
+            let cls = "hop-chip";
+            if (isLast && st.foundIdx === mIdx) cls += " matched";
+            else if (isLast) cls += " current";
+            return `<span class="${cls}">[${mIdx}] : ${arr[mIdx]}</span>`;
+          })
+          .join(`<span style="color: var(--text-muted);">→</span>`);
+        pathStrip.innerHTML = `<span class="path-label">Traversal Path:</span> ${hopsHtml}`;
+      }
+
+      document.querySelectorAll(".code-line").forEach(el => el.classList.remove("active-code"));
+      const activeCodeEl = document.getElementById(st.codeLine);
+      if (activeCodeEl) activeCodeEl.classList.add("active-code");
+
+      const logFeed = document.getElementById("logFeed");
+      logFeed.innerHTML = "";
+      for (let i = currentIdx; i >= 0; i--) {
+        const rowDiv = document.createElement("div");
+        rowDiv.className = `log-row ${states[i].logType}`;
+        rowDiv.textContent = states[i].msg;
+        logFeed.appendChild(rowDiv);
+      }
+
+      document.getElementById("prevBtn").disabled = currentIdx === 0;
+      document.getElementById("nextBtn").disabled = currentIdx === states.length - 1;
+
+      requestAnimationFrame(() => drawTraversalOverlay(st));
+    }
+
+    function drawTraversalOverlay(st) {
+      const svg = document.getElementById("traversalSvg");
+      const stage = document.getElementById("stageWrapper");
+      const stageRect = stage.getBoundingClientRect();
+      svg.innerHTML = "";
+
+      if (!st.done && st.low <= st.high) {
+        const lowEl = document.getElementById(`cell-unit-${st.low}`);
+        const highEl = document.getElementById(`cell-unit-${st.high}`);
+        if (lowEl && highEl) {
+          const lRect = lowEl.getBoundingClientRect();
+          const hRect = highEl.getBoundingClientRect();
+          const x1 = lRect.left - stageRect.left + 6;
+          const x2 = hRect.right - stageRect.left - 6;
+          const y = lRect.bottom - stageRect.top + 8;
+
+          const bracket = document.createElementNS("http://www.w3.org/2000/svg", "path");
+          bracket.setAttribute("d", `M ${x1} ${y - 5} L ${x1} ${y} L ${x2} ${y} L ${x2} ${y - 5}`);
+          bracket.setAttribute("stroke", "#38bdf8");
+          bracket.setAttribute("stroke-width", "2.2");
+          bracket.setAttribute("fill", "none");
+          bracket.setAttribute("opacity", "0.9");
+          svg.appendChild(bracket);
+        }
+      }
+
+      if (st.visited.length > 1) {
+        for (let i = 0; i < st.visited.length - 1; i++) {
+          const fromEl = document.getElementById(`cell-unit-${st.visited[i]}`);
+          const toEl = document.getElementById(`cell-unit-${st.visited[i + 1]}`);
+          if (fromEl && toEl) {
+            const fRect = fromEl.getBoundingClientRect();
+            const tRect = toEl.getBoundingClientRect();
+            const startX = fRect.left + fRect.width / 2 - stageRect.left;
+            const endX = tRect.left + tRect.width / 2 - stageRect.left;
+            const topY = fRect.top - stageRect.top - 10;
+            const arcHeight = Math.max(24, Math.abs(endX - startX) * 0.16);
+            const isLatest = i === st.visited.length - 2;
+
+            const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+            const midX = (startX + endX) / 2;
+            path.setAttribute("d", `M ${startX} ${topY} Q ${midX} ${topY - arcHeight} ${endX} ${topY}`);
+            path.setAttribute("stroke", isLatest ? "#f472b6" : "#c084fc");
+            path.setAttribute("stroke-width", isLatest ? "2.5" : "1.6");
+            path.setAttribute("stroke-dasharray", isLatest ? "none" : "4 3");
+            path.setAttribute("fill", "none");
+            svg.appendChild(path);
+
+            const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+            circle.setAttribute("cx", endX);
+            circle.setAttribute("cy", topY);
+            circle.setAttribute("r", "3.8");
+            circle.setAttribute("fill", "#fbbf24");
+            svg.appendChild(circle);
+          }
+        }
+      }
+    }
+
+    function nextStep() {
+      if (currentIdx < states.length - 1) {
+        currentIdx++;
+        render();
+      }
+      if (currentIdx === states.length - 1) stopPlay();
+    }
+
+    function prevStep() {
+      stopPlay();
+      if (currentIdx > 0) {
+        currentIdx--;
+        render();
+      }
+    }
+
+    function togglePlay() {
+      if (timer) {
+        stopPlay();
+        return;
+      }
+      if (currentIdx === states.length - 1) {
+        currentIdx = 0;
+        render();
+      }
+      const delay = Number(document.getElementById("speedRange").value);
+      document.getElementById("playBtn").textContent = "Pause";
+      timer = setInterval(() => nextStep(), delay);
+    }
+
+    function stopPlay() {
+      clearInterval(timer);
+      timer = null;
+      document.getElementById("playBtn").textContent = "Auto Traverse";
+    }
+
+    function generateRandom() {
+      const raw = Array.from({ length: 12 }, () => Math.floor(Math.random() * 98) + 1);
+      const sortedUnique = [...new Set(raw)].sort((a, b) => a - b);
+      document.getElementById("arrayInput").value = sortedUnique.join(", ");
+      document.getElementById("targetInput").value =
+        sortedUnique[Math.floor(Math.random() * sortedUnique.length)];
+      initSearch();
+    }
+
+    window.addEventListener("resize", () => render());
+    window.onload = initSearch;
+  </script>
+</body>
+</html>
