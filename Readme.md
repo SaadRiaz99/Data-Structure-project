@@ -287,8 +287,8 @@ python -m hospital_emergency.main call --file patients.json
 
 | Field | Details |
 | :--- | :--- |
-| Student Name | Saad Bin Riaz , Umair Hayat|
-| Student ID | `[Your ID]` |
+| Student Name | Saad Bin Riaz , Umair Hayat ,Syed Mzahir Ali|
+| Student ID | `` |
 | Department | Artificial Intelligence and Mathematics |
 | University | `` |
 
