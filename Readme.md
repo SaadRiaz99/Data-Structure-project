@@ -68,6 +68,26 @@ This project demonstrates the practical implementation of:
 - Export registered patients to `.json` or `.csv` files.
 - Import and validate patient records from `.json` or `.csv` files back into the `LinkedList`.
 - Reject malformed records, missing headers, out-of-range fields, and duplicate patient IDs.
+- Accept CSV/JSON files saved by Excel or Notepad (UTF-8 with a byte order mark) and skip blank CSV rows.
+
+### 8. Primary Key (Patient ID)
+
+- `patient_id` is the primary key: every patient must have one, and it must be a unique positive whole number.
+- Duplicate IDs are rejected on registration, in loaded files, and when merging a file into existing patients (a merge with a clash changes nothing).
+- The `Patient` model itself rejects invalid IDs, empty names, ages outside 0–120, and severities outside 1–4.
+- `PatientService.exists(id)` and `next_available_id()` support key checks; the GUI shows a live "available / already exists" message while you type.
+
+### 9. Sample Data
+
+- `hospital_emergency/data/sample_patients.csv` and `sample_patients.json` contain the same 30 realistic patient records covering all four severity levels.
+- Load them from the GUI (**Sample data** button), from code with `PatientService().load_sample_data("csv")`, or with menu option 8 in the CLI.
+
+### 10. Modern Desktop GUI
+
+- Dark, card-based Tkinter interface (standard library only, no extra installs).
+- Animated statistic counters, hover and focus transitions, a fade-in window, slide-in notifications, a highlight flash on newly registered rows, a shake on invalid input, and a pulsing indicator for the next critical patient.
+- Priority-queue and registration-order views, live search (numeric input uses binary search on the ID; text searches names), discharge, undo, clear, and JSON/CSV open/save dialogs.
+- Shortcuts: `Enter` register, `F5` call next, `Ctrl+Z` undo, `Ctrl+S` save, `Ctrl+O` open.
 
 ## 🧠 Data Structures and Algorithms
 
@@ -109,12 +129,12 @@ The system uses the following severity levels to determine patient priority:
 
 | Operation | Algorithm | Average / Expected Time Complexity |
 | :--- | :--- | :--- |
-| Patient Registration | Linked List | `O(1)*` |
+| Patient Registration | Linked List (tail pointer) | `O(1)`* |
 | Undo Registration | Stack | `O(1)` |
 | Priority Sorting | Quick Sort | `O(n log n)` |
 | Patient Search | Binary Search | `O(log n)` |
 
-> \*Patient registration is `O(1)` when inserting at the head or when a tail pointer is maintained.
+> \*The linked list keeps a tail pointer, so appending is `O(1)`. The duplicate-ID check before registration uses Quick Sort + Binary Search, `O(n log n)` overall.
 
 ## 🛠️ Technologies Used
 
@@ -124,6 +144,7 @@ The system uses the following severity levels to determine patient priority:
 | Data Structures | Linked List, Stack |
 | Algorithms | Quick Sort, Binary Search |
 | File Formats | JSON (`json`), CSV (`csv`) |
+| User Interface | Tkinter desktop GUI and a text menu (CLI) |
 | Development Environment | VS Code / Python-compatible IDE |
 
 ## 📁 Project Structure
@@ -138,7 +159,12 @@ The system uses the following severity levels to determine patient priority:
 │       └── tests.yml
 ├── hospital_emergency/
 │   ├── __init__.py
-│   ├── main.py
+│   ├── __main__.py        # python -m hospital_emergency (GUI, or --cli)
+│   ├── main.py            # text menu (CLI)
+│   ├── gui.py             # modern animated Tkinter GUI
+│   ├── data/
+│   │   ├── sample_patients.csv
+│   │   └── sample_patients.json
 │   ├── models/
 │   │   ├── __init__.py
 │   │   └── patient.py
@@ -157,9 +183,13 @@ The system uses the following severity levels to determine patient priority:
 │       ├── __init__.py
 │       └── file_handler.py
 └── tests/
+    ├── fixtures/                # invalid files: duplicate / missing primary key, Excel BOM
     ├── test_project.py
+    ├── test_data_structures.py
     ├── test_patient_service.py
     ├── test_file_handler.py
+    ├── test_sample_data.py
+    ├── test_gui.py
     └── test_main.py
 ```
 
@@ -175,23 +205,27 @@ The system uses the following severity levels to determine patient priority:
 
    There are no third-party runtime dependencies.
 
-3. Start the application:
+3. Start the desktop GUI:
+
+   ```powershell
+   python -m hospital_emergency
+   ```
+
+   Or start the text menu (CLI):
 
    ```powershell
    python -m hospital_emergency.main
    ```
 
-   Or, after installing:
-
-   ```powershell
-   hospital-emergency
-   ```
+   After installing, the commands `hospital-emergency-gui` and `hospital-emergency` are also available.
 
 4. Run the test suite:
 
    ```powershell
    python -m unittest discover -s tests -v
    ```
+
+   GUI tests are skipped automatically on machines without a display (such as headless CI).
 
 ## 📋 Main Menu
 
@@ -223,7 +257,7 @@ The system uses the following severity levels to determine patient priority:
 
 | File | Purpose |
 | :--- | :--- |
-| `pyproject.toml` | Package metadata, Python version, console script, and pytest configuration. |
+| `pyproject.toml` | Package metadata, Python version, console and GUI scripts, bundled sample data, and pytest configuration. |
 | `requirements.txt` | Documents that the project needs only the Python standard library. |
 | `.github/workflows/tests.yml` | Runs the unit tests on Python 3.9 through 3.13 for pushes and pull requests. |
 | `.gitignore` | Keeps bytecode caches, build output, and virtual-environment artifacts out of Git. |

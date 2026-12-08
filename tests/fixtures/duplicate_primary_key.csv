@@ -1,0 +1,4 @@
+patient_id,name,age,severity_level
+201,First Patient,30,2
+202,Second Patient,45,1
+201,Same Id Patient,50,3

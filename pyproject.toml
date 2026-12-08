@@ -14,8 +14,14 @@ dependencies = []
 [project.scripts]
 hospital-emergency = "hospital_emergency.main:main"
 
+[project.gui-scripts]
+hospital-emergency-gui = "hospital_emergency.gui:main"
+
 [tool.setuptools.packages.find]
 include = ["hospital_emergency*"]
+
+[tool.setuptools.package-data]
+hospital_emergency = ["data/*.csv", "data/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

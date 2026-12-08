@@ -2,15 +2,8 @@
 
 from typing import List, Optional
 
-from hospital_emergency.models.patient import Patient
+from hospital_emergency.models.patient import SEVERITY_LABELS, Patient
 from hospital_emergency.services.patient_service import PatientService
-
-SEVERITY_LABELS = {
-    1: "Critical",
-    2: "High",
-    3: "Medium",
-    4: "Low",
-}
 
 
 def severity_label(level: int) -> str:
