@@ -13,13 +13,14 @@ class HospitalEmergencyApp:
     """Present patient registration and emergency queue actions in a GUI."""
 
     COLORS = {
-        "background": "#f4f7fb",
+        "background": "#f5f7fa",
         "surface": "#ffffff",
         "navy": "#172b4d",
-        "muted": "#718096",
-        "accent": "#167d8d",
-        "accent_dark": "#106675",
-        "border": "#e4eaf1",
+        "muted": "#667085",
+        "accent": "#2563eb",
+        "accent_dark": "#1d4ed8",
+        "border": "#e2e8f0",
+        "accent_soft": "#eff6ff",
         "critical": "#b42318",
         "high": "#c05621",
         "medium": "#9a6700",
@@ -54,7 +55,7 @@ class HospitalEmergencyApp:
         )
         style.configure(
             "Treeview.Heading",
-            background="#f7f9fc",
+            background="#f8fafc",
             foreground=self.COLORS["muted"],
             font=("Segoe UI", 9, "bold"),
             relief="flat",
@@ -62,10 +63,36 @@ class HospitalEmergencyApp:
         )
         style.map(
             "Treeview",
-            background=[("selected", "#e7f3f5")],
+            background=[("selected", self.COLORS["accent_soft"])],
             foreground=[("selected", self.COLORS["navy"])],
         )
-        style.configure("TCombobox", padding=7)
+        style.configure(
+            "TEntry",
+            padding=(10, 7),
+            fieldbackground=self.COLORS["surface"],
+            foreground=self.COLORS["navy"],
+            bordercolor=self.COLORS["border"],
+            lightcolor=self.COLORS["border"],
+            darkcolor=self.COLORS["border"],
+        )
+        style.map(
+            "TEntry",
+            bordercolor=[("focus", self.COLORS["accent"])],
+        )
+        style.configure(
+            "TCombobox",
+            padding=(9, 6),
+            fieldbackground=self.COLORS["surface"],
+            background=self.COLORS["surface"],
+            foreground=self.COLORS["navy"],
+            arrowcolor=self.COLORS["muted"],
+        )
+        style.map(
+            "TCombobox",
+            fieldbackground=[("readonly", self.COLORS["surface"])],
+            selectbackground=[("readonly", self.COLORS["surface"])],
+            selectforeground=[("readonly", self.COLORS["navy"])],
+        )
 
     def _build_layout(self) -> None:
         shell = tk.Frame(self.root, bg=self.COLORS["background"])
@@ -238,9 +265,9 @@ class HospitalEmergencyApp:
             bd=0,
             padx=14,
             pady=11,
-            bg="#28415f" if active else self.COLORS["navy"],
+            bg="#293f5d" if active else self.COLORS["navy"],
             fg="#ffffff" if active else "#c1cde0",
-            activebackground="#28415f",
+            activebackground="#293f5d",
             activeforeground="#ffffff",
             font=("Segoe UI", 10, "bold" if active else "normal"),
             cursor="hand2",
@@ -250,7 +277,7 @@ class HospitalEmergencyApp:
     def _button(
         self, parent: tk.Widget, text: str, command, primary: bool = False
     ) -> tk.Button:
-        background = self.COLORS["accent"] if primary else "#ffffff"
+        background = self.COLORS["accent"] if primary else self.COLORS["surface"]
         foreground = "#ffffff" if primary else self.COLORS["navy"]
         return tk.Button(
             parent,
@@ -262,7 +289,7 @@ class HospitalEmergencyApp:
             pady=9,
             bg=background,
             fg=foreground,
-            activebackground=self.COLORS["accent_dark"] if primary else "#edf2f7",
+            activebackground=self.COLORS["accent_dark"] if primary else "#f1f5f9",
             activeforeground="#ffffff" if primary else self.COLORS["navy"],
             font=("Segoe UI", 9, "bold"),
             cursor="hand2",
