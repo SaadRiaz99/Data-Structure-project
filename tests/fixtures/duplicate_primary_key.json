@@ -1,0 +1,4 @@
+[
+  {"patient_id": 301, "name": "First Patient", "age": 30, "severity_level": 2},
+  {"patient_id": 301, "name": "Same Id Patient", "age": 50, "severity_level": 3}
+]

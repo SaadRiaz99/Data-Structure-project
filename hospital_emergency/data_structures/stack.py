@@ -1,4 +1,6 @@
-from typing import Generic, Optional, TypeVar
+"""LIFO stack used for undo."""
+
+from typing import Generic, List, Optional, TypeVar
 
 
 T = TypeVar("T")
@@ -6,7 +8,7 @@ T = TypeVar("T")
 
 class Stack(Generic[T]):
     def __init__(self) -> None:
-        self._items: list[T] = []
+        self._items: List[T] = []
 
     def push(self, item: T) -> None:
         self._items.append(item)
@@ -21,3 +23,12 @@ class Stack(Generic[T]):
 
     def is_empty(self) -> bool:
         return not self._items
+
+    def clear(self) -> None:
+        self._items.clear()
+
+    def size(self) -> int:
+        return len(self._items)
+
+    def __len__(self) -> int:
+        return len(self._items)

@@ -9,6 +9,18 @@ from hospital_emergency.models.patient import Patient
 
 CSV_COLUMNS = ["patient_id", "name", "age", "severity_level"]
 
+DATA_DIR = Path(__file__).resolve().parent.parent / "data"
+
+
+def sample_data_path(file_format: str = "csv") -> Path:
+    """Return the path of the bundled sample patient file (json or csv)."""
+    fmt = file_format.strip().lower()
+    if fmt not in ("json", "csv"):
+        raise ValueError(
+            f"Unsupported file format '{fmt}'. Expected 'json' or 'csv'."
+        )
+    return DATA_DIR / f"sample_patients.{fmt}"
+
 
 def _get_format(file_path: Path, file_format: Optional[str]) -> str:
     """Return 'json' or 'csv' from file_format or the file extension."""
@@ -53,12 +65,7 @@ def _read_int(
 
 def _patient_to_dict(patient: Patient) -> Dict[str, Any]:
     """Turn a Patient object into a plain dictionary for saving."""
-    return {
-        "patient_id": patient.patient_id,
-        "name": patient.name,
-        "age": patient.age,
-        "severity_level": patient.severity_level,
-    }
+    return patient.to_dict()
 
 
 def _dict_to_patient(row: Dict[str, Any]) -> Patient:
@@ -116,7 +123,7 @@ def save_to_json(patients: List[Patient], file_path: Union[str, Path]) -> Path:
 def load_from_json(file_path: Union[str, Path]) -> List[Patient]:
     """Load and validate patients from a JSON file."""
     path = Path(file_path)
-    with path.open("r", encoding="utf-8") as file:
+    with path.open("r", encoding="utf-8-sig") as file:
         try:
             data = json.load(file)
         except json.JSONDecodeError as error:
@@ -143,11 +150,12 @@ def save_to_csv(patients: List[Patient], file_path: Union[str, Path]) -> Path:
 def load_from_csv(file_path: Union[str, Path]) -> List[Patient]:
     """Load and validate patients from a CSV file."""
     path = Path(file_path)
-    with path.open("r", encoding="utf-8", newline="") as file:
+    with path.open("r", encoding="utf-8-sig", newline="") as file:
         reader = csv.DictReader(file)
         if reader.fieldnames is None:
             raise ValueError(f"CSV file '{path}' is empty or missing headers.")
 
+        reader.fieldnames = [name.strip() for name in reader.fieldnames]
         missing = [col for col in CSV_COLUMNS if col not in reader.fieldnames]
         if missing:
             raise ValueError(
@@ -160,6 +168,9 @@ def load_from_csv(file_path: Union[str, Path]) -> List[Patient]:
                 raise ValueError(
                     f"CSV file '{path}' contains a row with extra columns."
                 )
+            # Skip rows that are completely blank, such as a trailing ",,,".
+            if all(not (value or "").strip() for value in row.values()):
+                continue
             rows.append(row)
 
     return _parse_patients(rows)

@@ -1,4 +1,4 @@
-# 🏥 Hospital Emergency Management System
+﻿# 🏥 Hospital Emergency Management System
 
 ## 📌 Project Overview
 
@@ -68,6 +68,26 @@ This project demonstrates the practical implementation of:
 - Export registered patients to `.json` or `.csv` files.
 - Import and validate patient records from `.json` or `.csv` files back into the `LinkedList`.
 - Reject malformed records, missing headers, out-of-range fields, and duplicate patient IDs.
+- Accept CSV/JSON files saved by Excel or Notepad (UTF-8 with a byte order mark) and skip blank CSV rows.
+
+### 8. Primary Key (Patient ID)
+
+- `patient_id` is the primary key: every patient must have one, and it must be a unique positive whole number.
+- Duplicate IDs are rejected on registration, in loaded files, and when merging a file into existing patients (a merge with a clash changes nothing).
+- The `Patient` model itself rejects invalid IDs, empty names, ages outside 0–120, and severities outside 1–4.
+- `PatientService.exists(id)` and `next_available_id()` support key checks; the GUI shows a live "available / already exists" message while you type.
+
+### 9. Sample Data
+
+- `hospital_emergency/data/sample_patients.csv` and `sample_patients.json` contain the same 30 realistic patient records covering all four severity levels.
+- Load them from the GUI (**Sample data** button), from code with `PatientService().load_sample_data("csv")`, or with menu option 8 in the CLI.
+
+### 10. Modern Desktop GUI
+
+- Dark, card-based Tkinter interface (standard library only, no extra installs).
+- Animated statistic counters, hover and focus transitions, a fade-in window, slide-in notifications, a highlight flash on newly registered rows, a shake on invalid input, and a pulsing indicator for the next critical patient.
+- Priority-queue and registration-order views, live search (numeric input uses binary search on the ID; text searches names), discharge, undo, clear, and JSON/CSV open/save dialogs.
+- Shortcuts: `Enter` register, `F5` call next, `Ctrl+Z` undo, `Ctrl+S` save, `Ctrl+O` open.
 
 ## 🧠 Data Structures and Algorithms
 
@@ -92,7 +112,7 @@ This project demonstrates the practical implementation of:
 8. Save patient records to a JSON or CSV file.
 9. Continue managing patients until the system is closed.
 
-## 📊 Severity Levels
+## 🚨 Severity Levels
 
 The system uses the following severity levels to determine patient priority:
 
@@ -126,7 +146,7 @@ The system uses the following severity levels to determine patient priority:
 | File Formats | JSON (`json`), CSV (`csv`) |
 | Development Environment | VS Code / Python-compatible IDE |
 
-## 📁 Project Structure
+## 📂 Project Structure
 
 ```text
 .
@@ -134,14 +154,18 @@ The system uses the following severity levels to determine patient priority:
 ├── pyproject.toml
 ├── requirements.txt
 ├── Readme.md
-├── DOCUMENTATION.md
+├── Project_Documentation.html
 ├── .github/
 │   └── workflows/
 │       └── tests.yml
 ├── hospital_emergency/
 │   ├── __init__.py
-│   ├── __main__.py
-│   ├── main.py
+│   ├── __main__.py        # python -m hospital_emergency (GUI, or --cli)
+│   ├── main.py            # text menu (CLI)
+│   ├── gui.py             # modern animated Tkinter GUI
+│   ├── data/
+│   │   ├── sample_patients.csv
+│   │   └── sample_patients.json
 │   ├── models/
 │   │   ├── __init__.py
 │   │   └── patient.py
@@ -163,10 +187,13 @@ The system uses the following severity levels to determine patient priority:
     ├── test_project.py
     ├── test_patient_service.py
     ├── test_file_handler.py
-    └── test_main.py
+    ├── test_main.py
+    ├── test_data_structures.py
+    ├── test_gui.py
+    └── test_sample_data.py
 ```
 
-## 🚀 How to Run
+## ▶️ How to Run
 
 1. Clone or download the repository and open it in a terminal.
 
@@ -178,23 +205,19 @@ The system uses the following severity levels to determine patient priority:
 
    There are no third-party runtime dependencies.
 
-3. Start the interactive application:
-
-   ```powershell
-   python -m hospital_emergency.main
-   ```
-
-   Or:
+3. Start the desktop GUI:
 
    ```powershell
    python -m hospital_emergency
    ```
 
-   Or, after installing:
+   Or start the text menu (CLI):
 
    ```powershell
-   hospital-emergency
+   python -m hospital_emergency.main
    ```
+
+   After installing, the commands `hospital-emergency-gui` and `hospital-emergency` are also available.
 
 4. Run the test suite:
 
@@ -202,18 +225,7 @@ The system uses the following severity levels to determine patient priority:
    python -m unittest discover -s tests -v
    ```
 
-## Desktop GUI
-
-The project also includes a desktop interface built with Python's standard-library
-Tkinter module. Launch it from the project directory with:
-
-```powershell
-python -m gui.main
-```
-
-If the project is installed, the `hospital-emergency-gui` command can be used
-instead. The interface supports patient registration, priority sorting, patient
-search, calling the most critical patient, and undoing the latest registration.
+   GUI tests are skipped automatically on machines without a display (such as headless CI).
 
 ## 📋 Main Menu
 
@@ -241,35 +253,11 @@ search, calling the most critical patient, and undoing the latest registration.
 | 8 | Loads patients from a `.json` or `.csv` file into the waiting list. |
 | 9 | Exits the application. |
 
-## 💻 Basic CLI Commands
-
-The project also includes a simple command-line mode for quick file-based actions:
-
-```powershell
-# Show help
-python -m hospital_emergency.main --help
-
-# Add a patient (creates file if it does not exist)
-python -m hospital_emergency.main add --file patients.json --id 1 --name "Ali" --age 30 --severity 2
-
-# List patients
-python -m hospital_emergency.main list --file patients.json
-
-# List by priority
-python -m hospital_emergency.main list --file patients.json --sort priority
-
-# Search by ID
-python -m hospital_emergency.main search --file patients.json --id 1
-
-# Call most critical patient (updates file)
-python -m hospital_emergency.main call --file patients.json
-```
-
 ## 🧰 Project Tooling
 
 | File | Purpose |
 | :--- | :--- |
-| `pyproject.toml` | Package metadata, Python version, console script, and pytest configuration. |
+| `pyproject.toml` | Package metadata, Python version, console and GUI scripts, bundled sample data, and pytest configuration. |
 | `requirements.txt` | Documents that the project needs only the Python standard library. |
 | `.github/workflows/tests.yml` | Runs the unit tests on Python 3.9 through 3.13 for pushes and pull requests. |
 | `.gitignore` | Keeps bytecode caches, build output, and virtual-environment artifacts out of Git. |
@@ -287,7 +275,7 @@ python -m hospital_emergency.main call --file patients.json
 
 | Field | Details |
 | :--- | :--- |
-| Student Name | Saad Bin Riaz , Umair Hayat ,Syed Mzahir Ali|
+| Student Name | Saad Bin Riaz, Umair Hayat, Syed Mzahir Ali |
 | Student ID | `` |
 | Department | Artificial Intelligence and Mathematics |
 | University | `` |
